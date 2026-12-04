@@ -591,3 +591,110 @@ h1 {
   color: var(--muted);
   line-height: 1.5;
 }
+
+/* ===================== Parameter panel ===================== */
+
+.params-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+}
+
+.params-panel h2 {
+  font-size: 0.95rem;
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.params-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+@media (min-width: 560px) {
+  .params-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.param-field label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.param-row {
+  display: flex;
+  gap: 8px;
+}
+
+.param-row input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  padding: 8px 10px;
+}
+
+.param-row select {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9rem;
+  padding: 8px 8px;
+}
+
+.param-row input[type="number"]:focus-visible,
+.param-row select:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+
+.param-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.reset-btn {
+  margin-top: 16px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.8rem;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.reset-btn:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+/* ===================== Current-direction arrows ===================== */
+
+#curArrowTop,
+#curArrowBottom {
+  transition:
+    transform 0.2s linear,
+    opacity 0.2s;
+}
+
+.cap-note {
+  margin-top: 10px;
+  margin-bottom: 0;
+}

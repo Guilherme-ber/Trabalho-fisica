@@ -16,12 +16,74 @@
         Arraste o celular em direção ao cartão (ou use o controle abaixo). O
         circuito LC do cartão já está sintonizado em 13,56 MHz — a ressonância
         não "liga" conforme você aproxima o celular, ela já existe desde o
-        início. O que muda com a distância é o <strong>acoplamento
-        magnético</strong> entre as duas bobinas: quanto mais perto, mais
-        eficiente a transferência de energia do celular para o cartão, até
-        que seja suficiente para "acordar" o chip e permitir a comunicação.
-        Toque no cartão ou no celular para ver o que há dentro de cada um.
+        início. O que muda com a distância é o
+        <strong>acoplamento magnético</strong> entre as duas bobinas: quanto
+        mais perto, mais eficiente a transferência de energia do celular para o
+        cartão, até que seja suficiente para "acordar" o chip e permitir a
+        comunicação. Toque no cartão ou no celular para ver o que há dentro de
+        cada um.
       </p>
+
+      <div class="params-panel">
+        <h2>Parâmetros do circuito LC</h2>
+        <p class="panel-note">
+          Edite a indutância e a frequência de operação para ver como a
+          capacitância de sintonia (C) muda. Os valores padrão são os do
+          exercício 5 (NFC: 13,56 MHz).
+        </p>
+        <div class="params-grid">
+          <div class="param-field">
+            <label for="inputL">Indutância (L)</label>
+            <div class="param-row">
+              <input
+                type="number"
+                id="inputL"
+                min="0.001"
+                max="9999"
+                step="0.001"
+                value="2.5"
+              />
+              <select id="unitL">
+                <option value="1">H</option>
+                <option value="1e-3">mH</option>
+                <option value="1e-6" selected>µH</option>
+                <option value="1e-9">nH</option>
+                <option value="1e-12">pH</option>
+              </select>
+            </div>
+            <span class="param-hint"
+              >Unidade limitada até pH (10⁻¹² H) — menor prefixo aceito nesta
+              simulação.</span
+            >
+          </div>
+          <div class="param-field">
+            <label for="inputF">Frequência de operação (f)</label>
+            <div class="param-row">
+              <input
+                type="number"
+                id="inputF"
+                min="0.001"
+                max="9999"
+                step="0.001"
+                value="13.56"
+              />
+              <select id="unitF">
+                <option value="1">Hz</option>
+                <option value="1e3">kHz</option>
+                <option value="1e6" selected>MHz</option>
+                <option value="1e9">GHz</option>
+              </select>
+            </div>
+            <span class="param-hint"
+              >Padrão NFC: 13,56 MHz — altere livremente para explorar outros
+              circuitos LC.</span
+            >
+          </div>
+        </div>
+        <button type="button" id="resetParams" class="reset-btn">
+          Restaurar valores do exercício 5
+        </button>
+      </div>
 
       <div class="scene">
         <div class="track" id="track">
@@ -75,8 +137,8 @@
             celular para o cartão)</span
           >
           <span class="legend-item"
-            ><i class="sw sw-data"></i>Dados do celular para o cartão
-            (modulação ASK)</span
+            ><i class="sw sw-data"></i>Dados do celular para o cartão (modulação
+            ASK)</span
           >
           <span class="legend-item"
             ><i class="sw sw-resp"></i>Resposta do cartão (modulação de
@@ -104,9 +166,9 @@
         </div>
         <p class="disclaimer">
           * Acoplamento, tensão e corrente acima são um modelo didático
-          simplificado (proporcional a k²) para visualizar a relação
-          distância ↔ energia acoplada. Não são medições físicas reais nem
-          valores calculados a partir de um modelo eletromagnético completo.
+          simplificado (proporcional a k²) para visualizar a relação distância ↔
+          energia acoplada. Não são medições físicas reais nem valores
+          calculados a partir de um modelo eletromagnético completo.
         </p>
 
         <div class="slidewrap">
@@ -125,10 +187,9 @@
         </div>
         <div class="slidewrap">
           <label for="rangeSlider"
-            >Alcance simulado desta animação:
-            <span id="rangeVal">30</span> mm — parâmetro ajustável da
-            simulação, <strong>não</strong> uma especificação fixa da
-            tecnologia NFC</label
+            >Alcance simulado desta animação: <span id="rangeVal">30</span> mm —
+            parâmetro ajustável da simulação, <strong>não</strong> uma
+            especificação fixa da tecnologia NFC</label
           >
           <input
             type="range"
@@ -146,8 +207,8 @@
         <div class="panel">
           <h2>Circuito LC do cartão</h2>
           <p class="panel-note">
-            Já sintonizado em 13,56 MHz. A corrente circula nesta malha
-            sempre que há energia suficiente acoplada vinda do celular.
+            Já sintonizado em 13,56 MHz. A corrente circula nesta malha sempre
+            que há energia suficiente acoplada vinda do celular.
           </p>
           <svg viewBox="0 0 280 180" id="circuitSvg">
             <!-- top and bottom wires -->
@@ -173,6 +234,7 @@
               L
             </text>
             <text
+              id="svgLval"
               x="8"
               y="109"
               fill="var(--muted)"
@@ -200,10 +262,11 @@
               C
             </text>
             <text
-              x="238"
+              id="svgCval"
+              x="234"
               y="112"
               fill="var(--muted)"
-              font-size="10"
+              font-size="9"
               font-family="monospace"
             >
               ≈55 pF
@@ -219,7 +282,33 @@
               stroke-linecap="round"
               opacity="0"
             />
+
+            <!-- Indicadores de direção da corrente: a mesma corrente percorre
+                 o fio de cima e o de baixo em sentidos opostos (é um laço
+                 série), então as duas setas sempre apontam uma contra a
+                 outra. Quando a corrente se inverte (lado "cima" do
+                 capacitor carrega / descarrega), as DUAS giram 180° juntas. -->
+            <polygon
+              id="curArrowTop"
+              points="-7,-5 7,0 -7,5"
+              fill="var(--signal)"
+              transform="translate(140,30) rotate(0)"
+              opacity="0"
+            />
+            <polygon
+              id="curArrowBottom"
+              points="-7,-5 7,0 -7,5"
+              fill="var(--signal)"
+              transform="translate(140,150) rotate(180)"
+              opacity="0"
+            />
           </svg>
+          <p class="panel-note cap-note">
+            A seta muda de sentido periodicamente: num circuito LC real a
+            corrente é alternada (CA) — ela carrega o capacitor num sentido,
+            depois o capacitor descarrega e inverte o sentido da corrente, e
+            assim por diante, na frequência de ressonância.
+          </p>
         </div>
 
         <div class="panel">
@@ -227,25 +316,27 @@
           <canvas id="scope" width="520" height="220"></canvas>
           <div class="scope-legend">
             <span class="legend-item"
-              ><i class="sw sw-carrier"></i>Portadora NFC fixa em 13,56 MHz
-              — a frequência não muda com a distância; o desenho está
-              lentificado para caber na tela</span
+              ><i class="sw sw-carrier"></i
+              ><span id="carrierLegend">Portadora fixa em 13,56 MHz</span> — a
+              frequência não muda com a distância; o desenho está lentificado
+              para caber na tela</span
             >
             <span class="legend-item"
-              ><i class="sw sw-energy"></i>Energia acoplada no circuito LC
-              do cartão — a amplitude cresce com a proximidade</span
+              ><i class="sw sw-energy"></i>Energia acoplada no circuito LC do
+              cartão — a amplitude cresce com a proximidade</span
             >
           </div>
         </div>
       </div>
 
       <div class="formula">
-        <h2>Por trás da simulação — exercício 5</h2>
+        <h2>Por trás da simulação — valores atuais</h2>
         <div class="row">
-          <span>Indutância da antena (L)</span><span>2,5 µH</span>
+          <span>Indutância da antena (L)</span><span id="rowLval">2,5 µH</span>
         </div>
         <div class="row">
-          <span>Frequência padrão NFC (f)</span><span>13,56 MHz</span>
+          <span>Frequência de operação (f)</span
+          ><span id="rowFval">13,56 MHz</span>
         </div>
         <div class="row">
           <span>f = 1 / (2π√(LC)) → C</span><span id="calcC">—</span>
@@ -258,11 +349,7 @@
     </div>
 
     <!-- ===================== MODAL: estrutura do cartão NFC ===================== -->
-    <div
-      class="modal-overlay"
-      id="cardModalOverlay"
-      aria-hidden="true"
-    >
+    <div class="modal-overlay" id="cardModalOverlay" aria-hidden="true">
       <div
         class="modal"
         role="dialog"
@@ -274,8 +361,8 @@
         </button>
         <h2 id="cardModalTitle">Por dentro do cartão NFC (circuito LC)</h2>
         <p class="modal-sub">
-          O cartão não tem bateria: ele é um circuito LC passivo. Toque em
-          cada componente do diagrama para ver sua função.
+          O cartão não tem bateria: ele é um circuito LC passivo. Toque em cada
+          componente do diagrama para ver sua função.
         </p>
         <div class="modal-body">
           <svg
@@ -286,31 +373,165 @@
             aria-label="Diagrama do circuito interno do cartão NFC"
           >
             <!-- spiral antenna (inductor L) -->
-            <g class="comp" data-comp="antenna" tabindex="0" role="button" aria-label="Antena em espiral (indutor L)">
-              <rect x="18" y="18" width="384" height="264" rx="14" fill="none" stroke="var(--copper)" stroke-width="3" />
-              <rect x="34" y="34" width="352" height="232" rx="12" fill="none" stroke="var(--copper)" stroke-width="2.2" opacity="0.75" />
-              <rect x="50" y="50" width="320" height="200" rx="10" fill="none" stroke="var(--copper)" stroke-width="1.8" opacity="0.5" />
-              <rect x="66" y="66" width="288" height="168" rx="8" fill="none" stroke="var(--copper)" stroke-width="1.4" opacity="0.35" />
+            <g
+              class="comp"
+              data-comp="antenna"
+              tabindex="0"
+              role="button"
+              aria-label="Antena em espiral (indutor L)"
+            >
+              <rect
+                x="18"
+                y="18"
+                width="384"
+                height="264"
+                rx="14"
+                fill="none"
+                stroke="var(--copper)"
+                stroke-width="3"
+              />
+              <rect
+                x="34"
+                y="34"
+                width="352"
+                height="232"
+                rx="12"
+                fill="none"
+                stroke="var(--copper)"
+                stroke-width="2.2"
+                opacity="0.75"
+              />
+              <rect
+                x="50"
+                y="50"
+                width="320"
+                height="200"
+                rx="10"
+                fill="none"
+                stroke="var(--copper)"
+                stroke-width="1.8"
+                opacity="0.5"
+              />
+              <rect
+                x="66"
+                y="66"
+                width="288"
+                height="168"
+                rx="8"
+                fill="none"
+                stroke="var(--copper)"
+                stroke-width="1.4"
+                opacity="0.35"
+              />
               <rect x="-4" y="-4" width="428" height="308" fill="transparent" />
             </g>
 
             <!-- chip NFC + distributed tuning capacitance -->
-            <g class="comp" data-comp="chip" tabindex="0" role="button" aria-label="Chip NFC">
-              <rect x="150" y="110" width="120" height="80" rx="8" fill="var(--panel-2)" stroke="var(--signal)" stroke-width="2.4" />
-              <text x="210" y="145" text-anchor="middle" fill="var(--text)" font-size="13" font-family="monospace">NFC</text>
-              <text x="210" y="162" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="monospace">chip</text>
+            <g
+              class="comp"
+              data-comp="chip"
+              tabindex="0"
+              role="button"
+              aria-label="Chip NFC"
+            >
+              <rect
+                x="150"
+                y="110"
+                width="120"
+                height="80"
+                rx="8"
+                fill="var(--panel-2)"
+                stroke="var(--signal)"
+                stroke-width="2.4"
+              />
+              <text
+                x="210"
+                y="145"
+                text-anchor="middle"
+                fill="var(--text)"
+                font-size="13"
+                font-family="monospace"
+              >
+                NFC
+              </text>
+              <text
+                x="210"
+                y="162"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10"
+                font-family="monospace"
+              >
+                chip
+              </text>
             </g>
-            <g class="comp" data-comp="capacitor" tabindex="0" role="button" aria-label="Capacitância de sintonia">
-              <line x1="176" y1="110" x2="176" y2="96" stroke="var(--copper-bright)" stroke-width="2.4" />
-              <line x1="244" y1="110" x2="244" y2="96" stroke="var(--copper-bright)" stroke-width="2.4" />
-              <rect x="160" y="80" width="100" height="18" rx="4" fill="none" stroke="var(--copper-bright)" stroke-width="2" stroke-dasharray="4 4" />
-              <text x="210" y="93" text-anchor="middle" fill="var(--copper-bright)" font-size="10" font-family="monospace">C ≈ 55,1 pF (distribuída)</text>
+            <g
+              class="comp"
+              data-comp="capacitor"
+              tabindex="0"
+              role="button"
+              aria-label="Capacitância de sintonia"
+            >
+              <line
+                x1="176"
+                y1="110"
+                x2="176"
+                y2="96"
+                stroke="var(--copper-bright)"
+                stroke-width="2.4"
+              />
+              <line
+                x1="244"
+                y1="110"
+                x2="244"
+                y2="96"
+                stroke="var(--copper-bright)"
+                stroke-width="2.4"
+              />
+              <rect
+                x="160"
+                y="80"
+                width="100"
+                height="18"
+                rx="4"
+                fill="none"
+                stroke="var(--copper-bright)"
+                stroke-width="2"
+                stroke-dasharray="4 4"
+              />
+              <text
+                id="modalCapLabel"
+                x="210"
+                y="93"
+                text-anchor="middle"
+                fill="var(--copper-bright)"
+                font-size="10"
+                font-family="monospace"
+              >
+                C ≈ 55,1 pF (distribuída)
+              </text>
             </g>
 
             <!-- internal connections antenna <-> chip -->
-            <g class="comp" data-comp="connections" tabindex="0" role="button" aria-label="Conexões internas">
-              <path d="M66 150 L150 150" fill="none" stroke="var(--signal)" stroke-width="2.4" />
-              <path d="M270 150 L354 150" fill="none" stroke="var(--signal)" stroke-width="2.4" />
+            <g
+              class="comp"
+              data-comp="connections"
+              tabindex="0"
+              role="button"
+              aria-label="Conexões internas"
+            >
+              <path
+                d="M66 150 L150 150"
+                fill="none"
+                stroke="var(--signal)"
+                stroke-width="2.4"
+              />
+              <path
+                d="M270 150 L354 150"
+                fill="none"
+                stroke="var(--signal)"
+                stroke-width="2.4"
+              />
               <circle cx="66" cy="150" r="4" fill="var(--signal)" />
               <circle cx="354" cy="150" r="4" fill="var(--signal)" />
             </g>
@@ -324,30 +545,29 @@
           </div>
         </div>
         <div class="modal-params">
-          <div class="row"><span>Indutância (L)</span><span>2,5 µH</span></div>
           <div class="row">
-            <span>Frequência de ressonância</span><span>13,56 MHz</span>
+            <span>Indutância (L)</span><span id="modalLval">2,5 µH</span>
           </div>
           <div class="row">
-            <span>Capacitância de sintonia (C)</span><span>≈ 55,1 pF</span>
+            <span>Frequência de ressonância</span
+            ><span id="modalFval">13,56 MHz</span>
+          </div>
+          <div class="row">
+            <span>Capacitância de sintonia (C)</span
+            ><span id="modalCval">≈ 55,1 pF</span>
           </div>
         </div>
         <p class="modal-footnote">
           A capacitância de sintonia nem sempre existe como um componente
-          discreto separado: em muitos cartões reais ela está integrada ao
-          chip ou distribuída entre a geometria da própria antena e o
-          encapsulamento. Aqui ela é representada de forma simplificada só
-          para fins didáticos.
+          discreto separado: em muitos cartões reais ela está integrada ao chip
+          ou distribuída entre a geometria da própria antena e o encapsulamento.
+          Aqui ela é representada de forma simplificada só para fins didáticos.
         </p>
       </div>
     </div>
 
     <!-- ===================== MODAL: componentes NFC do celular ===================== -->
-    <div
-      class="modal-overlay"
-      id="phoneModalOverlay"
-      aria-hidden="true"
-    >
+    <div class="modal-overlay" id="phoneModalOverlay" aria-hidden="true">
       <div
         class="modal"
         role="dialog"
@@ -360,8 +580,8 @@
         <h2 id="phoneModalTitle">Por dentro do NFC do celular</h2>
         <p class="modal-sub">
           Diferente do cartão, o celular tem fonte própria de energia e atua
-          como leitor ativo: é ele quem gera o campo de 13,56 MHz. Toque em
-          cada componente para ver sua função.
+          como leitor ativo: é ele quem gera o campo de 13,56 MHz. Toque em cada
+          componente para ver sua função.
         </p>
         <div class="modal-body">
           <svg
@@ -371,64 +591,249 @@
             role="img"
             aria-label="Diagrama dos componentes NFC do celular"
           >
-            <rect x="12" y="12" width="396" height="296" rx="18" fill="none" stroke="var(--line)" stroke-width="2" />
+            <rect
+              x="12"
+              y="12"
+              width="396"
+              height="296"
+              rx="18"
+              fill="none"
+              stroke="var(--line)"
+              stroke-width="2"
+            />
 
             <!-- battery -->
-            <g class="comp" data-comp="battery" tabindex="0" role="button" aria-label="Fonte de alimentação (bateria)">
-              <rect x="32" y="32" width="100" height="60" rx="6" fill="var(--panel-2)" stroke="var(--warn)" stroke-width="2.4" />
-              <text x="82" y="58" text-anchor="middle" fill="var(--warn)" font-size="12" font-family="monospace">+ —</text>
-              <text x="82" y="76" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="monospace">bateria</text>
+            <g
+              class="comp"
+              data-comp="battery"
+              tabindex="0"
+              role="button"
+              aria-label="Fonte de alimentação (bateria)"
+            >
+              <rect
+                x="32"
+                y="32"
+                width="100"
+                height="60"
+                rx="6"
+                fill="var(--panel-2)"
+                stroke="var(--warn)"
+                stroke-width="2.4"
+              />
+              <text
+                x="82"
+                y="58"
+                text-anchor="middle"
+                fill="var(--warn)"
+                font-size="12"
+                font-family="monospace"
+              >
+                + —
+              </text>
+              <text
+                x="82"
+                y="76"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10"
+                font-family="monospace"
+              >
+                bateria
+              </text>
             </g>
 
             <!-- processor -->
-            <g class="comp" data-comp="processor" tabindex="0" role="button" aria-label="Processador">
-              <rect x="288" y="32" width="100" height="60" rx="6" fill="var(--panel-2)" stroke="var(--text)" stroke-width="2" />
-              <text x="338" y="58" text-anchor="middle" fill="var(--text)" font-size="12" font-family="monospace">CPU</text>
-              <text x="338" y="76" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="monospace">processador</text>
+            <g
+              class="comp"
+              data-comp="processor"
+              tabindex="0"
+              role="button"
+              aria-label="Processador"
+            >
+              <rect
+                x="288"
+                y="32"
+                width="100"
+                height="60"
+                rx="6"
+                fill="var(--panel-2)"
+                stroke="var(--text)"
+                stroke-width="2"
+              />
+              <text
+                x="338"
+                y="58"
+                text-anchor="middle"
+                fill="var(--text)"
+                font-size="12"
+                font-family="monospace"
+              >
+                CPU
+              </text>
+              <text
+                x="338"
+                y="76"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10"
+                font-family="monospace"
+              >
+                processador
+              </text>
             </g>
 
             <!-- NFC controller -->
-            <g class="comp" data-comp="controller" tabindex="0" role="button" aria-label="Circuito controlador NFC">
-              <rect x="150" y="110" width="120" height="60" rx="6" fill="var(--panel-2)" stroke="var(--signal)" stroke-width="2.4" />
-              <text x="210" y="136" text-anchor="middle" fill="var(--signal)" font-size="12" font-family="monospace">Controlador</text>
-              <text x="210" y="152" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="monospace">NFC</text>
+            <g
+              class="comp"
+              data-comp="controller"
+              tabindex="0"
+              role="button"
+              aria-label="Circuito controlador NFC"
+            >
+              <rect
+                x="150"
+                y="110"
+                width="120"
+                height="60"
+                rx="6"
+                fill="var(--panel-2)"
+                stroke="var(--signal)"
+                stroke-width="2.4"
+              />
+              <text
+                x="210"
+                y="136"
+                text-anchor="middle"
+                fill="var(--signal)"
+                font-size="12"
+                font-family="monospace"
+              >
+                Controlador
+              </text>
+              <text
+                x="210"
+                y="152"
+                text-anchor="middle"
+                fill="var(--muted)"
+                font-size="10"
+                font-family="monospace"
+              >
+                NFC
+              </text>
             </g>
 
             <!-- matching / tuning circuit -->
-            <g class="comp" data-comp="matching" tabindex="0" role="button" aria-label="Circuito de sintonia e casamento de impedância">
-              <rect x="150" y="190" width="120" height="44" rx="6" fill="none" stroke="var(--copper-bright)" stroke-width="2" stroke-dasharray="5 5" />
-              <text x="210" y="216" text-anchor="middle" fill="var(--copper-bright)" font-size="10" font-family="monospace">sintonia / impedância</text>
+            <g
+              class="comp"
+              data-comp="matching"
+              tabindex="0"
+              role="button"
+              aria-label="Circuito de sintonia e casamento de impedância"
+            >
+              <rect
+                x="150"
+                y="190"
+                width="120"
+                height="44"
+                rx="6"
+                fill="none"
+                stroke="var(--copper-bright)"
+                stroke-width="2"
+                stroke-dasharray="5 5"
+              />
+              <text
+                x="210"
+                y="216"
+                text-anchor="middle"
+                fill="var(--copper-bright)"
+                font-size="10"
+                font-family="monospace"
+              >
+                sintonia / impedância
+              </text>
             </g>
 
             <!-- antenna -->
-            <g class="comp" data-comp="phoneAntenna" tabindex="0" role="button" aria-label="Antena NFC do celular">
-              <rect x="110" y="254" width="200" height="40" rx="8" fill="none" stroke="var(--copper)" stroke-width="2.4" />
-              <rect x="124" y="262" width="172" height="24" rx="6" fill="none" stroke="var(--copper)" stroke-width="1.6" opacity="0.6" />
-              <text x="210" y="279" text-anchor="middle" fill="var(--copper)" font-size="10" font-family="monospace">antena NFC</text>
+            <g
+              class="comp"
+              data-comp="phoneAntenna"
+              tabindex="0"
+              role="button"
+              aria-label="Antena NFC do celular"
+            >
+              <rect
+                x="110"
+                y="254"
+                width="200"
+                height="40"
+                rx="8"
+                fill="none"
+                stroke="var(--copper)"
+                stroke-width="2.4"
+              />
+              <rect
+                x="124"
+                y="262"
+                width="172"
+                height="24"
+                rx="6"
+                fill="none"
+                stroke="var(--copper)"
+                stroke-width="1.6"
+                opacity="0.6"
+              />
+              <text
+                x="210"
+                y="279"
+                text-anchor="middle"
+                fill="var(--copper)"
+                font-size="10"
+                font-family="monospace"
+              >
+                antena NFC
+              </text>
             </g>
 
             <!-- connections -->
-            <path d="M82 92 L82 110 L150 130" fill="none" stroke="var(--line)" stroke-width="2" />
-            <path d="M338 92 L338 110 L270 130" fill="none" stroke="var(--line)" stroke-width="2" />
-            <path d="M210 170 L210 190" fill="none" stroke="var(--line)" stroke-width="2" />
-            <path d="M210 234 L210 254" fill="none" stroke="var(--line)" stroke-width="2" />
+            <path
+              d="M82 92 L82 110 L150 130"
+              fill="none"
+              stroke="var(--line)"
+              stroke-width="2"
+            />
+            <path
+              d="M338 92 L338 110 L270 130"
+              fill="none"
+              stroke="var(--line)"
+              stroke-width="2"
+            />
+            <path
+              d="M210 170 L210 190"
+              fill="none"
+              stroke="var(--line)"
+              stroke-width="2"
+            />
+            <path
+              d="M210 234 L210 254"
+              fill="none"
+              stroke="var(--line)"
+              stroke-width="2"
+            />
           </svg>
           <div class="comp-info" id="phoneCompInfo">
             <h3 id="phoneCompTitle">Toque em um componente</h3>
             <p id="phoneCompText">
-              Selecione a bateria, o processador, o controlador NFC, o
-              circuito de sintonia ou a antena para ver a explicação de cada
-              parte.
+              Selecione a bateria, o processador, o controlador NFC, o circuito
+              de sintonia ou a antena para ver a explicação de cada parte.
             </p>
           </div>
         </div>
         <p class="modal-footnote">
-          O celular atua como leitor ativo: usa sua própria bateria para
-          gerar o campo eletromagnético de 13,56 MHz e para transmitir
-          comandos por modulação do campo (ASK). O cartão, passivo,
-          responde modificando a carga apresentada à própria antena
-          (modulação de carga), o que o celular detecta como variações no
-          campo.
+          O celular atua como leitor ativo: usa sua própria bateria para gerar o
+          campo eletromagnético de 13,56 MHz e para transmitir comandos por
+          modulação do campo (ASK). O cartão, passivo, responde modificando a
+          carga apresentada à própria antena (modulação de carga), o que o
+          celular detecta como variações no campo.
         </p>
       </div>
     </div>
