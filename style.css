@@ -1,0 +1,593 @@
+:root {
+  --bg: #0a0e14;
+  --panel: #121923;
+  --panel-2: #17202c;
+  --line: #243041;
+  --copper: #b5722e;
+  --copper-bright: #e0975a;
+  --signal: #49d8c4;
+  --signal-dim: #1f6b61;
+  --text: #e7ecf2;
+  --muted: #7f8da0;
+  --warn: #e0975a;
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f4f6f8;
+    --panel: #ffffff;
+    --panel-2: #eef1f4;
+    --line: #d8dee6;
+    --text: #131a22;
+    --muted: #5b6b7d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0a0e14;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 10;
+}
+
+.wrap {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 4px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 0.92rem;
+  margin: 0 0 26px;
+  max-width: 62ch;
+  line-height: 1.5;
+}
+
+.scene {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px 28px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.track {
+  position: relative;
+  height: 150px;
+  margin: 10px 0 6px;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0/100% 50px,
+    var(--panel-2);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  touch-action: none;
+}
+
+.card {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 150px;
+  height: 92px;
+  border-radius: 11px;
+  background: linear-gradient(155deg, #ffffff, #f1f3f4);
+  border: 1px solid #dadce0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card:focus-visible,
+.phone:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.card .tap-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -20px;
+  text-align: center;
+  font-size: 0.6rem;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+
+.card:hover .tap-hint,
+.card:focus-visible .tap-hint {
+  opacity: 1;
+}
+
+.card .nfc-icon {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+}
+
+.google-wordmark {
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.card-label {
+  font-size: 0.62rem;
+  color: #5f6368;
+  letter-spacing: 0.02em;
+}
+
+.phone {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(0, -50%);
+  width: 68px;
+  height: 132px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #2b3645, #141b24);
+  border: 1px solid var(--line);
+  cursor: grab;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.phone:active {
+  cursor: grabbing;
+}
+
+.phone .screen {
+  width: 54px;
+  height: 112px;
+  border-radius: 9px;
+  background: #05080c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.2s;
+}
+
+.phone .dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--signal-dim);
+  box-shadow: 0 0 0 rgba(73, 216, 196, 0);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.glow .dot {
+  background: var(--signal);
+  box-shadow: 0 0 14px 3px var(--signal);
+}
+
+.field {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  border: 1px solid var(--signal);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fieldCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.stat {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+
+.stat .k {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.stat .v {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.05rem;
+}
+
+.status {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--muted);
+  transition: all 0.2s;
+}
+
+.status.on {
+  background: rgba(73, 216, 196, 0.12);
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.slidewrap {
+  margin-top: 14px;
+}
+
+.slidewrap label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.slidewrap input[type="range"] {
+  width: 100%;
+  accent-color: var(--signal);
+  height: 28px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 680px) {
+  .panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.panel h2 {
+  font-size: 0.95rem;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+.panel svg,
+.panel canvas {
+  width: 100%;
+  display: block;
+  background: var(--panel-2);
+  border-radius: 9px;
+}
+
+.formula {
+  margin-top: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.formula h2 {
+  font-size: 0.95rem;
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.formula .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.formula .row:last-child {
+  border-bottom: none;
+}
+
+.formula .row span:first-child {
+  color: var(--muted);
+}
+
+.formula .row span:last-child {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ===================== Legends / disclaimers ===================== */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 14px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.3;
+}
+
+.sw {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.sw-field {
+  background: transparent;
+  border: 1.5px dashed var(--signal);
+}
+
+.sw-data {
+  background: #4fb3ff;
+  border-radius: 2px;
+}
+
+.sw-resp {
+  background: var(--copper-bright);
+  border-radius: 50%;
+}
+
+.sw-carrier {
+  background: var(--muted);
+}
+
+.sw-energy {
+  background: var(--signal);
+}
+
+.disclaimer {
+  margin: 10px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.panel-note {
+  margin: -6px 0 12px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.scope-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ===================== Modals (card / phone internals) ===================== */
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 12, 0.72);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px 22px 20px;
+  max-width: 640px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.modal h2 {
+  font-size: 1.1rem;
+  margin: 0 0 6px;
+  padding-right: 32px;
+}
+
+.modal-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .modal-body {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: start;
+  }
+}
+
+.modal-diagram {
+  width: 100%;
+  display: block;
+  background: var(--panel-2);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.modal-diagram .comp {
+  cursor: pointer;
+}
+
+.modal-diagram .comp rect,
+.modal-diagram .comp line,
+.modal-diagram .comp path,
+.modal-diagram .comp circle {
+  transition:
+    stroke 0.15s,
+    opacity 0.15s;
+}
+
+.modal-diagram .comp:hover rect:not([fill="transparent"]),
+.modal-diagram .comp.selected rect:not([fill="transparent"]) {
+  stroke: var(--signal);
+}
+
+.modal-diagram .comp.selected rect,
+.modal-diagram .comp.selected line,
+.modal-diagram .comp.selected path {
+  filter: drop-shadow(0 0 4px rgba(73, 216, 196, 0.6));
+}
+
+.comp-info {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  min-height: 120px;
+}
+
+.comp-info h3 {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  color: var(--signal);
+}
+
+.comp-info p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.modal-params {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.modal-params .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0;
+  font-size: 0.82rem;
+  flex-wrap: wrap;
+}
+
+.modal-params .row span:first-child {
+  color: var(--muted);
+}
+
+.modal-params .row span:last-child {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.modal-footnote {
+  margin: 14px 0 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
